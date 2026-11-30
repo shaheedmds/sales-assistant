@@ -208,7 +208,14 @@ private fun AnalyseBar(s: CallDetailState, vm: CallDetailViewModel) {
     val status = s.detail?.call?.processingStatus ?: return
     when {
         status in setOf(ProcessingStatus.QUEUED, ProcessingStatus.UPLOADING, ProcessingStatus.PROCESSING) ->
-            Row(Modifier.padding(vertical = Spacing.sm), verticalAlignment = Alignment.CenterVertically) { ProcessingPill(status); Text("  You'll get a notification when it's ready", style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.muted) }
+            Row(Modifier.padding(vertical = Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                ProcessingPill(status)
+                Text(when (status) {
+                    ProcessingStatus.QUEUED -> "  Waiting for an internet connection to upload…"
+                    ProcessingStatus.UPLOADING -> "  Uploading the recording…"
+                    else -> "  Transcribing and analysing — usually under a minute. You'll get a notification."
+                }, style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.muted)
+            }
         s.analysis == null || status == ProcessingStatus.FAILED -> Column(Modifier.padding(vertical = Spacing.sm)) {
             if (status == ProcessingStatus.FAILED) s.detail.recording?.errorMessage?.let { ErrorBanner(it); Spacer(Modifier.height(Spacing.sm)) }
             Button(onClick = { vm.analyse() }, enabled = s.blocker == null, modifier = Modifier.fillMaxWidth().testTag("analyse")) {

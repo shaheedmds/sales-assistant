@@ -70,6 +70,8 @@ interface CallRepository {
     suspend fun get(callId: String): Call?
     suspend fun createManual(customerId: String?, phoneNumber: String?, type: CallType, startTime: Long, durationSec: Long?): Call
     suspend fun associateCustomer(callId: String, customerId: String)
+    /** Shows "Analysing…" right away, before the background job starts. */
+    suspend fun markQueued(callId: String)
     suspend fun delete(callId: String)
     /** Imports new call-log rows (sideload flavour, with consent). Returns number of new calls. */
     suspend fun syncCallLog(): Int

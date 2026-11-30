@@ -65,6 +65,8 @@ class CallRepositoryImpl @Inject constructor(
         scheduler.enqueueSync()
     }
 
+    override suspend fun markQueued(callId: String) = db.callDao().setProcessingStatus(callId, ProcessingStatus.QUEUED)
+
     override suspend fun delete(callId: String) {
         db.recordingDao().forCall(callId)?.let { db.recordingDao().setMatch(it.id, null, com.salesassistant.domain.model.RecordingMatchStatus.NEEDS_REVIEW, 0.0) }
         db.callDao().delete(callId)

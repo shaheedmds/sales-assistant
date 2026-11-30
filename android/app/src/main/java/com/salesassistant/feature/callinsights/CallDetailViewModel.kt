@@ -87,6 +87,7 @@ class CallDetailViewModel @Inject constructor(
         val s = state.value
         if (s.blocker != null) { _message.value = s.blocker.message; return@launch }
         calls.get(callId) ?: return@launch
+        calls.markQueued(callId)
         scheduler.enqueueAnalysis(callId, fromStage)
         _message.value = if (fromStage == null) "Queued for analysis. You'll get a notification when it's ready." else "Re-running analysis (the transcript is reused)"
     }

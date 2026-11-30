@@ -30,7 +30,7 @@ data class UserPreferences(
     val cloudProcessingEnabled: Boolean = false,
     /** If on, newly matched recordings are sent for analysis automatically (requires cloud processing). */
     val autoProcessRecordings: Boolean = false,
-    val uploadOnlyOnUnmetered: Boolean = true,
+    val uploadOnlyOnUnmetered: Boolean = false,
     val aiLanguage: String = "en-IN",
     val workingHours: WorkingHours = WorkingHours(),
     val timezone: String = ZoneId.systemDefault().id,
@@ -57,7 +57,7 @@ class UserPreferencesRepository @Inject constructor(@ApplicationContext private 
         val autoDiscovery = booleanPreferencesKey("auto_discovery")
         val cloud = booleanPreferencesKey("cloud_processing")
         val autoProcess = booleanPreferencesKey("auto_process")
-        val unmetered = booleanPreferencesKey("upload_unmetered")
+        val unmetered = booleanPreferencesKey("upload_unmetered_v2")
         val aiLanguage = stringPreferencesKey("ai_language")
         val whStart = intPreferencesKey("wh_start")
         val whEnd = intPreferencesKey("wh_end")
@@ -85,7 +85,7 @@ class UserPreferencesRepository @Inject constructor(@ApplicationContext private 
             autoDiscoveryEnabled = p[K.autoDiscovery] ?: true,
             cloudProcessingEnabled = p[K.cloud] ?: false,
             autoProcessRecordings = p[K.autoProcess] ?: false,
-            uploadOnlyOnUnmetered = p[K.unmetered] ?: true,
+            uploadOnlyOnUnmetered = p[K.unmetered] ?: false,
             aiLanguage = p[K.aiLanguage] ?: d.aiLanguage,
             workingHours = WorkingHours(
                 startMinutes = p[K.whStart] ?: d.workingHours.startMinutes,
