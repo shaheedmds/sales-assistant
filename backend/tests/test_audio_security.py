@@ -54,3 +54,25 @@ def test_hosted_database_urls_and_any_secret_as_storage_key():
     Fernet(fernet_key(b"render-generated-random-value=="))      # derived key is valid
     k = Fernet.generate_key()
     assert fernet_key(k) == k                                   # real Fernet keys are used as-is
+
+
+def test_transcode_normalises_phone_formats_to_16k_mono_mp3():
+    import io
+
+    import mutagen
+
+    from app.services.transcode import to_mp3_16k
+    from tests.conftest import wav_bytes
+    out = to_mp3_16k(wav_bytes(2.0, rate=8000))
+    info = mutagen.File(io.BytesIO(out)).info
+    assert info.sample_rate == 16000 and info.channels == 1 and 1.8 < info.length < 2.3
+
+
+def test_transcode_reports_undecodable_audio():
+    import pytest
+
+    from app.ai.stt.base import STTError
+    from app.services.transcode import to_mp3_16k
+    with pytest.raises(STTError) as e:
+        to_mp3_16k(b"\x00\x00\x00\x20ftypM4A " + b"garbage" * 50)
+    assert e.value.code == "undecodable_audio"

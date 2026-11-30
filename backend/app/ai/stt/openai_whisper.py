@@ -32,7 +32,8 @@ class OpenAIWhisperSTT(STTProvider):
         except openai.APIStatusError as e:
             if e.status_code >= 500:
                 raise STTTransientError(f"Transcription error {e.status_code}", code="provider_error") from e
-            raise STTError(f"Transcription rejected the audio ({e.status_code})", code="stt_rejected") from e
+            detail = str(getattr(e, "message", "") or e)[:200]
+            raise STTError(f"Transcription rejected the audio ({e.status_code}): {detail}", code="stt_rejected") from e
         segs = [Segment(id=i, speaker="speaker_unknown", start=float(s.start), end=float(s.end), text=s.text.strip())
                 for i, s in enumerate(getattr(resp, "segments", None) or []) if s.text.strip()]
         if not segs:

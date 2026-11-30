@@ -19,3 +19,4 @@ anthropic==2.14.0
 openai==3.60.0
 python-dateutil==2.9.0.post0
 mutagen==1.47.0
+imageio-ffmpeg==0.8.2

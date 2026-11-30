@@ -238,7 +238,13 @@ class PipelineRunner:
         from app.services.audio import CONTENT_TYPES
         data = get_storage().get(rec.cloud_storage_key)
         language = (self._user().preferences or {}).get("ai_language", "en-IN")
-        result = get_stt().transcribe(data, CONTENT_TYPES.get(rec.format, "application/octet-stream"), language)
+        stt = get_stt()
+        if stt.name != "scripted":
+            from app.services.transcode import to_mp3_16k
+            data, content_type = to_mp3_16k(data), "audio/mpeg"
+        else:
+            content_type = CONTENT_TYPES.get(rec.format, "application/octet-stream")
+        result = stt.transcribe(data, content_type, language)
         segs = [s.model_dump() for s in result.segments]
         self.db.add(Transcript(call_id=self.call_id, full_text=result.full_text, language=result.language, provider=result.provider,
                                diarized=result.diarized, segments=segs, speaker_labels={}))
