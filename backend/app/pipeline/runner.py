@@ -241,7 +241,7 @@ class PipelineRunner:
         stt = get_stt()
         if stt.name != "scripted":
             from app.services.transcode import to_mp3_16k
-            data, content_type = to_mp3_16k(data), "audio/mpeg"
+            data, content_type = to_mp3_16k(data, rec.duration_ms), "audio/mpeg"
         else:
             content_type = CONTENT_TYPES.get(rec.format, "application/octet-stream")
         result = stt.transcribe(data, content_type, language)

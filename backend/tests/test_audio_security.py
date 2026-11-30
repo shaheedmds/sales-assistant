@@ -76,3 +76,20 @@ def test_transcode_reports_undecodable_audio():
     with pytest.raises(STTError) as e:
         to_mp3_16k(b"\x00\x00\x00\x20ftypM4A " + b"garbage" * 50)
     assert e.value.code == "undecodable_audio"
+
+
+def test_transcode_handles_phone_mp4_with_index_at_end(tmp_path):
+    """Regression: 3GP/MP4 with the moov atom at the end produced an EMPTY mp3 when piped via stdin."""
+    import io
+    import subprocess
+
+    import imageio_ffmpeg
+    import mutagen
+
+    from app.services.transcode import to_mp3_16k
+    from tests.conftest import wav_bytes
+    src = tmp_path / "in.wav"; src.write_bytes(wav_bytes(4.0, rate=8000))
+    out = tmp_path / "phone.m4a"   # default mp4 muxing writes moov at the end, like phone recorders
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-i", str(src), "-c:a", "aac", "-f", "3gp", str(out)], check=True)
+    mp3 = to_mp3_16k(out.read_bytes(), expected_ms=4000)
+    assert 3.8 < mutagen.File(io.BytesIO(mp3)).info.length < 4.3
