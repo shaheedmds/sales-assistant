@@ -12,7 +12,7 @@ import com.salesassistant.data.local.prefs.UserPreferences
 import com.salesassistant.data.local.prefs.UserPreferencesRepository
 import com.salesassistant.data.repository.AuthRepository
 import com.salesassistant.data.repository.DataExporter
-import com.salesassistant.data.repository.DemoDataSeeder
+import com.salesassistant.data.repository.AppSharer
 import com.salesassistant.data.remote.ApiClientProvider
 import com.salesassistant.domain.model.WorkingHours
 import com.salesassistant.domain.repository.BackgroundScheduler
@@ -36,7 +36,7 @@ class SettingsViewModel @Inject constructor(
     private val calls: CallRepository,
     private val calendar: CalendarDataSource,
     private val exporter: DataExporter,
-    private val demo: DemoDataSeeder,
+    private val sharer: AppSharer,
     private val scheduler: BackgroundScheduler,
     private val reminders: ReminderRepository,
     val callLog: CallLogDataSource,
@@ -106,7 +106,11 @@ class SettingsViewModel @Inject constructor(
         when (r) { is AppResult.Success -> { _message.value = "Your data was deleted"; onDone() }; is AppResult.Failure -> _message.value = "Deletion failed: ${r.error.message}. Nothing was removed locally." }
     }
 
-    fun removeDemo() = viewModelScope.launch { demo.remove(); _message.value = "Demo data removed" }
-    fun loadDemo() = viewModelScope.launch { demo.seed(); _message.value = "Demo data added (marked DEMO)" }
+    private val _shareApk = MutableStateFlow<Uri?>(null)
+    val shareApk: StateFlow<Uri?> = _shareApk.asStateFlow()
+    fun shareApp() = viewModelScope.launch {
+        _shareApk.value = runCatching { sharer.prepareApk() }.getOrElse { _message.value = "Couldn't prepare the app file"; null }
+    }
+    fun shareHandled() { _shareApk.value = null }
     fun messageShown() { _message.value = null }
 }

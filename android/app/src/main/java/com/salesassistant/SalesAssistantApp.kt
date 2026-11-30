@@ -18,6 +18,7 @@ class SalesAssistantApp : Application(), Configuration.Provider {
     @Inject lateinit var scheduler: WorkScheduler
     @Inject lateinit var prefs: UserPreferencesRepository
     @Inject lateinit var scope: AppScope
+    @Inject lateinit var db: com.salesassistant.core.database.AppDatabase
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
@@ -29,6 +30,8 @@ class SalesAssistantApp : Application(), Configuration.Provider {
             val p = prefs.current()
             if (p.recordingTreeUri != null) scheduler.schedulePeriodicScan(p.autoDiscoveryEnabled)
             scheduler.scheduleRetention()
+            // Demo data was removed from the app; clear any left from earlier builds.
+            db.actionDao().deleteDemo(); db.callDao().deleteDemo(); db.customerDao().deleteDemo()
         }
     }
 }

@@ -72,6 +72,16 @@ fun SettingsScreen(onBack: () -> Unit, onOpenPrivacy: () -> Unit, onOpenAccount:
     val notif = rememberPermission(AppPermissions.notifications)
     val role = rememberScreeningRole()
     val calendarPerm = rememberPermissions(AppPermissions.calendar) { if (it) vm.loadCalendars() }
+    val apk by vm.shareApk.collectAsState()
+    LaunchedEffect(apk) {
+        apk?.let {
+            val send = Intent(Intent.ACTION_SEND).setType("application/vnd.android.package-archive")
+                .putExtra(Intent.EXTRA_STREAM, it).putExtra(Intent.EXTRA_TEXT, "Sales Assistant app — open the file to install.")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            context.startActivity(Intent.createChooser(send, "Share app"))
+            vm.shareHandled()
+        }
+    }
     val callLogPerm = rememberPermission(AppPermissions.callLog) { vm.setCallLogConsent(it) }
     var nameDialog by remember { mutableStateOf(false) }
     var tzDialog by remember { mutableStateOf(false) }
@@ -154,7 +164,8 @@ fun SettingsScreen(onBack: () -> Unit, onOpenPrivacy: () -> Unit, onOpenAccount:
             item {
                 SectionHeader("About")
                 Text("Version ${BuildConfig.VERSION_NAME} (${if (BuildConfig.CALL_LOG_FEATURE) "beta build" else "standard build"})", style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.muted)
-                Row { TextButton(onClick = vm::loadDemo) { Text("Load demo data") }; TextButton(onClick = vm::removeDemo) { Text("Remove demo data") } }
+                OutlinedButton(onClick = vm::shareApp, modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm)) { Text("Share this app") }
+                Text("Sends the installer (APK) via WhatsApp, Drive, etc. The other person may need to allow installing from that app.", style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.muted)
             }
         }
     }
