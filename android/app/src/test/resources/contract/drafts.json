@@ -1,0 +1,18 @@
+[
+  {
+    "id": "4e79416d-f42c-4bc1-ba13-7c526fdc4774",
+    "call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+    "customer_id": "dcf70a2e-710f-4827-8d9f-ef5a4e6afc6e",
+    "kind": "whatsapp_followup",
+    "subject": null,
+    "body": "Hi Priya, thanks for your time today. I'll send the quotation this evening. See you Friday at 3 PM for the demo."
+  },
+  {
+    "id": "a77ddc1b-9a18-47cd-b3bc-67b5740d452c",
+    "call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+    "customer_id": "dcf70a2e-710f-4827-8d9f-ef5a4e6afc6e",
+    "kind": "email_followup",
+    "subject": "Quotation and demo",
+    "body": "Hi Priya, ..."
+  }
+]

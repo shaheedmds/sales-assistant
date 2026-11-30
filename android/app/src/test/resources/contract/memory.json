@@ -1,0 +1,92 @@
+[
+  {
+    "id": "4ba6ff03-292d-4392-a122-a2331cce4efc",
+    "customer_id": "dcf70a2e-710f-4827-8d9f-ef5a4e6afc6e",
+    "fact": "Budget: ₹5 lakh",
+    "category": "budget",
+    "value_key": "budget",
+    "source_call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+    "source_segment_ids": [
+      2
+    ],
+    "confidence": 0.85,
+    "validity_status": "active",
+    "conflicts_with_id": null,
+    "observed_at": "2026-11-25T05:30:00Z"
+  },
+  {
+    "id": "2e047f80-a9d1-43a3-bb4f-f79786b289f8",
+    "customer_id": "dcf70a2e-710f-4827-8d9f-ef5a4e6afc6e",
+    "fact": "Comparing with Contoso Office",
+    "category": "competitor",
+    "value_key": "competitor:contoso office",
+    "source_call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+    "source_segment_ids": [
+      4
+    ],
+    "confidence": 0.9,
+    "validity_status": "active",
+    "conflicts_with_id": null,
+    "observed_at": "2026-11-25T05:30:00Z"
+  },
+  {
+    "id": "47ee43a8-d5e5-43c3-af41-37afb704c617",
+    "customer_id": "dcf70a2e-710f-4827-8d9f-ef5a4e6afc6e",
+    "fact": "Concern: Pricing needs to be competitive",
+    "category": "objection",
+    "value_key": "objection:pricing needs to be competitive",
+    "source_call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+    "source_segment_ids": [
+      4
+    ],
+    "confidence": 0.8,
+    "validity_status": "active",
+    "conflicts_with_id": null,
+    "observed_at": "2026-11-25T05:30:00Z"
+  },
+  {
+    "id": "d1ba6764-9064-494e-a199-d522419ab8ea",
+    "customer_id": "dcf70a2e-710f-4827-8d9f-ef5a4e6afc6e",
+    "fact": "Interested in Modular workstations",
+    "category": "product",
+    "value_key": "product:modular workstations",
+    "source_call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+    "source_segment_ids": [
+      1
+    ],
+    "confidence": 0.9,
+    "validity_status": "active",
+    "conflicts_with_id": null,
+    "observed_at": "2026-11-25T05:30:00Z"
+  },
+  {
+    "id": "efea1cdf-77d4-459c-9d9d-afe248b8c518",
+    "customer_id": "dcf70a2e-710f-4827-8d9f-ef5a4e6afc6e",
+    "fact": "Purchase timeline: Within two weeks",
+    "category": "purchase_timeline",
+    "value_key": "purchase_timeline",
+    "source_call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+    "source_segment_ids": [
+      2
+    ],
+    "confidence": 0.85,
+    "validity_status": "active",
+    "conflicts_with_id": null,
+    "observed_at": "2026-11-25T05:30:00Z"
+  },
+  {
+    "id": "38383527-232c-4552-b74b-934ff09bc38d",
+    "customer_id": "dcf70a2e-710f-4827-8d9f-ef5a4e6afc6e",
+    "fact": "Requirement: About 40 modular workstations for a new floor",
+    "category": "requirement",
+    "value_key": "requirement:40 modular workstations for a new floor",
+    "source_call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+    "source_segment_ids": [
+      1
+    ],
+    "confidence": 0.9,
+    "validity_status": "active",
+    "conflicts_with_id": null,
+    "observed_at": "2026-11-25T05:30:00Z"
+  }
+]

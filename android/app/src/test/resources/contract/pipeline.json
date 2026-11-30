@@ -1,0 +1,87 @@
+{
+  "call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+  "processing_status": "completed",
+  "stages": [
+    {
+      "stage": "validate_audio",
+      "status": "succeeded",
+      "attempts": 1,
+      "started_at": "2026-11-30T06:32:37.971560Z",
+      "finished_at": "2026-11-30T06:32:37.975710Z",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "stage": "transcribe",
+      "status": "succeeded",
+      "attempts": 1,
+      "started_at": "2026-11-30T06:32:37.978953Z",
+      "finished_at": "2026-11-30T06:32:37.984874Z",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "stage": "summarize",
+      "status": "succeeded",
+      "attempts": 1,
+      "started_at": "2026-11-30T06:32:37.988188Z",
+      "finished_at": "2026-11-30T06:32:37.994407Z",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "stage": "extract",
+      "status": "succeeded",
+      "attempts": 1,
+      "started_at": "2026-11-30T06:32:37.997821Z",
+      "finished_at": "2026-11-30T06:32:38.007628Z",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "stage": "identify_customer",
+      "status": "succeeded",
+      "attempts": 1,
+      "started_at": "2026-11-30T06:32:38.011112Z",
+      "finished_at": "2026-11-30T06:32:38.013549Z",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "stage": "memory_update",
+      "status": "succeeded",
+      "attempts": 1,
+      "started_at": "2026-11-30T06:32:38.016601Z",
+      "finished_at": "2026-11-30T06:32:38.022859Z",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "stage": "recommend",
+      "status": "succeeded",
+      "attempts": 1,
+      "started_at": "2026-11-30T06:32:38.026207Z",
+      "finished_at": "2026-11-30T06:32:38.037197Z",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "stage": "drafts",
+      "status": "succeeded",
+      "attempts": 1,
+      "started_at": "2026-11-30T06:32:38.040505Z",
+      "finished_at": "2026-11-30T06:32:38.046421Z",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "stage": "timeline",
+      "status": "succeeded",
+      "attempts": 1,
+      "started_at": "2026-11-30T06:32:38.049429Z",
+      "finished_at": "2026-11-30T06:32:38.054224Z",
+      "error_code": null,
+      "error_message": null
+    }
+  ]
+}

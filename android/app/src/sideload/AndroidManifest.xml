@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Private-beta distribution only. READ_CALL_LOG is a Google Play restricted permission and is
+     intentionally NOT declared in the `play` flavour. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+</manifest>

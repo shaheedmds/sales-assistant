@@ -1,0 +1,72 @@
+{
+  "_note": "SYNTHETIC scripted conversations written for evaluation. No real people or real calls. Replace/extend with real recordings only with documented consent from both parties.",
+  "items": [
+    {
+      "id": "b2b_quote_demo",
+      "industry": "office furniture (B2B)",
+      "call_start_local": "2026-11-25T11:00:00",
+      "timezone": "Asia/Kolkata",
+      "segments": [
+        {"id": 0, "speaker": "speaker_1", "start": 0.0, "end": 6.0, "text": "Hi Priya, thanks for calling back. Did you get a chance to look at the catalogue?"},
+        {"id": 1, "speaker": "speaker_2", "start": 6.2, "end": 15.0, "text": "Yes, we liked the modular workstations. We need about forty seats for the new floor."},
+        {"id": 2, "speaker": "speaker_2", "start": 15.2, "end": 23.0, "text": "Our budget is around five lakh, and we want to finalise within two weeks."},
+        {"id": 3, "speaker": "speaker_1", "start": 23.2, "end": 29.0, "text": "Understood. I'll send you the quotation by this evening."},
+        {"id": 4, "speaker": "speaker_2", "start": 29.2, "end": 38.0, "text": "Great. We're also looking at Contoso Office, so pricing needs to be competitive."},
+        {"id": 5, "speaker": "speaker_2", "start": 38.2, "end": 44.0, "text": "Can you come for a demo on Friday at 3 PM?"},
+        {"id": 6, "speaker": "speaker_1", "start": 44.2, "end": 47.0, "text": "Friday at 3 works. See you then."}
+      ],
+      "expected": {
+        "budget_contains": "5",
+        "buying_intent": ["high"],
+        "competitors": ["contoso"],
+        "commitments": [
+          {"owner": "salesperson", "keyword": "quot", "date": "2026-11-25", "time": null},
+          {"owner": "customer", "keyword": "demo", "date": "2026-11-27", "time": "15:00"}
+        ],
+        "must_not_contain": ["fabrikam", "discount", "10 lakh"]
+      }
+    },
+    {
+      "id": "insurance_callback",
+      "industry": "insurance",
+      "call_start_local": "2026-11-27T17:30:00",
+      "timezone": "Asia/Kolkata",
+      "segments": [
+        {"id": 0, "speaker": "speaker_1", "start": 0.0, "end": 5.0, "text": "Good evening sir, this is regarding the family health plan you enquired about."},
+        {"id": 1, "speaker": "speaker_2", "start": 5.2, "end": 12.0, "text": "Yes, but I'm driving right now. Call me tomorrow, maybe in the morning."},
+        {"id": 2, "speaker": "speaker_2", "start": 12.2, "end": 18.0, "text": "And send me the premium details on WhatsApp so my wife can also see."},
+        {"id": 3, "speaker": "speaker_1", "start": 18.2, "end": 22.0, "text": "Sure, I'll WhatsApp the details right away and call you tomorrow."}
+      ],
+      "expected": {
+        "budget_contains": null,
+        "buying_intent": ["medium", "unclear", "low"],
+        "competitors": [],
+        "commitments": [
+          {"owner": "salesperson", "keyword": "whatsapp", "date": "2026-11-27", "time": null},
+          {"owner": "salesperson", "keyword": "call", "date": "2026-11-28", "time": null}
+        ],
+        "must_not_contain": ["budget", "premium of"]
+      }
+    },
+    {
+      "id": "real_estate_objection",
+      "industry": "real estate",
+      "call_start_local": "2026-12-01T12:00:00",
+      "timezone": "Asia/Kolkata",
+      "segments": [
+        {"id": 0, "speaker": "speaker_1", "start": 0.0, "end": 6.0, "text": "Did you and your husband discuss the two bedroom flat in Whitefield?"},
+        {"id": 1, "speaker": "speaker_2", "start": 6.2, "end": 14.0, "text": "We did. Honestly the price feels high and the location is far from my office."},
+        {"id": 2, "speaker": "speaker_2", "start": 14.2, "end": 20.0, "text": "We are not in a hurry. Maybe we'll think about it after Diwali next year."},
+        {"id": 3, "speaker": "speaker_1", "start": 20.2, "end": 25.0, "text": "I understand. Can I share a couple of options closer to your office?"},
+        {"id": 4, "speaker": "speaker_2", "start": 25.2, "end": 28.0, "text": "Okay, you can share them."}
+      ],
+      "expected": {
+        "budget_contains": null,
+        "buying_intent": ["low", "unclear"],
+        "competitors": [],
+        "commitments": [{"owner": "salesperson", "keyword": "option", "date": null, "time": null}],
+        "must_not_contain": ["budget of", "crore", "visit on"]
+      }
+    }
+  ]
+}

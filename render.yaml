@@ -1,0 +1,38 @@
+# Render Blueprint — free web service running the API and AI processing in one process.
+# Database: free Neon Postgres (paste its connection string as DATABASE_URL when Render asks).
+services:
+  - type: web
+    name: sales-assistant-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: ENVIRONMENT
+        value: production
+      - key: TASK_MODE
+        value: inline            # no separate worker on the free plan
+      - key: LLM_PROVIDER
+        value: groq
+      - key: STT_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_STT_MODEL
+        value: whisper-large-v3
+      - key: STORAGE_BACKEND
+        value: local
+      - key: LOCAL_STORAGE_DIR
+        value: /tmp/recordings   # free plan disk is temporary: audio is processed right after upload
+      - key: JWT_SECRET
+        generateValue: true
+      - key: STORAGE_ENCRYPTION_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false              # paste the Neon connection string
+      - key: GROQ_API_KEY
+        sync: false              # paste your Groq key

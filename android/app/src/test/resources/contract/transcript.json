@@ -1,0 +1,60 @@
+{
+  "call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+  "full_text": "Hi Priya, thanks for calling back. Did you get a chance to look at the catalogue?\nYes, we liked the modular workstations. We need about forty seats for the new floor.\nOur budget is around five lakh, and we want to finalise within two weeks.\nUnderstood. I'll send you the quotation by this evening.\nGreat. We're also looking at Contoso Office, so the pricing needs to be competitive.\nCan you come for a demo on Friday at 3 PM?\nFriday at 3 works. See you then.",
+  "language": "en-IN",
+  "provider": "scripted",
+  "diarized": true,
+  "segments": [
+    {
+      "id": 0,
+      "speaker": "speaker_1",
+      "start": 0.0,
+      "end": 6.2,
+      "text": "Hi Priya, thanks for calling back. Did you get a chance to look at the catalogue?"
+    },
+    {
+      "id": 1,
+      "speaker": "speaker_2",
+      "start": 6.4,
+      "end": 15.8,
+      "text": "Yes, we liked the modular workstations. We need about forty seats for the new floor."
+    },
+    {
+      "id": 2,
+      "speaker": "speaker_2",
+      "start": 16.0,
+      "end": 24.5,
+      "text": "Our budget is around five lakh, and we want to finalise within two weeks."
+    },
+    {
+      "id": 3,
+      "speaker": "speaker_1",
+      "start": 24.7,
+      "end": 31.0,
+      "text": "Understood. I'll send you the quotation by this evening."
+    },
+    {
+      "id": 4,
+      "speaker": "speaker_2",
+      "start": 31.2,
+      "end": 40.9,
+      "text": "Great. We're also looking at Contoso Office, so the pricing needs to be competitive."
+    },
+    {
+      "id": 5,
+      "speaker": "speaker_2",
+      "start": 41.0,
+      "end": 47.5,
+      "text": "Can you come for a demo on Friday at 3 PM?"
+    },
+    {
+      "id": 6,
+      "speaker": "speaker_1",
+      "start": 47.6,
+      "end": 51.0,
+      "text": "Friday at 3 works. See you then."
+    }
+  ],
+  "speaker_labels": {},
+  "edited_by_user": false
+}

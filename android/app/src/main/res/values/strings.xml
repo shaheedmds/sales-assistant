@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Sales Assistant</string>
+    <string name="share_target_label">Import to Sales Assistant</string>
+    <string name="channel_reminders">Follow-up reminders</string>
+    <string name="channel_reminders_desc">Reminders for follow-ups you approved</string>
+    <string name="channel_caller">Caller information</string>
+    <string name="channel_caller_desc">Shows who is calling, from your contacts and customers</string>
+    <string name="channel_processing">Recording processing</string>
+    <string name="channel_processing_desc">Status of recording imports and AI analysis</string>
+</resources>

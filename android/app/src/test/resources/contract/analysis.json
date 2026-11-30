@@ -1,0 +1,221 @@
+{
+  "call_id": "de6f94a1-8dfd-48e9-80b3-5cf82f7fcf24",
+  "summary": "Priya needs ~40 modular workstations, budget about ₹5 lakh, deciding within two weeks; comparing with Contoso Office. Quotation promised this evening; demo Friday 3 PM.",
+  "discussion_points": [
+    "Workstations for new floor",
+    "Budget and timeline",
+    "Competition",
+    "Demo"
+  ],
+  "requirements": [
+    {
+      "value": "About 40 modular workstations for a new floor",
+      "segment_ids": [
+        1
+      ],
+      "start_sec": 6.4,
+      "end_sec": 15.8,
+      "confidence": 0.9,
+      "grounded": true,
+      "extraction_type": "requirement"
+    }
+  ],
+  "products": [
+    {
+      "value": "Modular workstations",
+      "segment_ids": [
+        1
+      ],
+      "start_sec": 6.4,
+      "end_sec": 15.8,
+      "confidence": 0.9,
+      "grounded": true,
+      "extraction_type": "product"
+    }
+  ],
+  "budget": {
+    "value": "₹5 lakh",
+    "segment_ids": [
+      2
+    ],
+    "start_sec": 16.0,
+    "end_sec": 24.5,
+    "confidence": 0.85,
+    "grounded": true,
+    "extraction_type": "budget"
+  },
+  "purchase_timeline": {
+    "value": "Within two weeks",
+    "segment_ids": [
+      2
+    ],
+    "start_sec": 16.0,
+    "end_sec": 24.5,
+    "confidence": 0.85,
+    "grounded": true,
+    "extraction_type": "purchase_timeline"
+  },
+  "decision_maker": null,
+  "objections": [
+    {
+      "value": "Pricing needs to be competitive",
+      "segment_ids": [
+        4
+      ],
+      "start_sec": 31.2,
+      "end_sec": 40.9,
+      "confidence": 0.8,
+      "grounded": true,
+      "extraction_type": "objection"
+    }
+  ],
+  "competitors": [
+    {
+      "value": "Contoso Office",
+      "segment_ids": [
+        4
+      ],
+      "start_sec": 31.2,
+      "end_sec": 40.9,
+      "confidence": 0.9,
+      "grounded": true,
+      "extraction_type": "competitor"
+    },
+    {
+      "value": "Fabrikam Furniture",
+      "segment_ids": [
+        4
+      ],
+      "start_sec": 31.2,
+      "end_sec": 40.9,
+      "confidence": 0.35,
+      "grounded": false,
+      "extraction_type": "competitor"
+    }
+  ],
+  "questions": [],
+  "buying_signals": [
+    {
+      "value": "Asked for a demo",
+      "segment_ids": [
+        5
+      ],
+      "start_sec": 41.0,
+      "end_sec": 47.5,
+      "confidence": 0.85,
+      "grounded": true,
+      "extraction_type": "buying_signal"
+    }
+  ],
+  "risks": [],
+  "commitments": [
+    {
+      "owner": "salesperson",
+      "description": "Send the quotation",
+      "date_phrase": "by this evening",
+      "date_phrase_english": "this evening",
+      "segment_ids": [
+        3
+      ],
+      "confidence": 0.95
+    },
+    {
+      "owner": "customer",
+      "description": "Attend a product demo",
+      "date_phrase": "Friday at 3 PM",
+      "date_phrase_english": "Friday at 3 PM",
+      "segment_ids": [
+        5,
+        6
+      ],
+      "confidence": 0.9
+    }
+  ],
+  "sentiment": "positive",
+  "buying_intent": "high",
+  "call_outcome": "Quotation and demo agreed",
+  "model": "scripted:scripted",
+  "prompt_version": "v1",
+  "facts": [
+    {
+      "type": "requirement",
+      "value": "About 40 modular workstations for a new floor",
+      "segment_ids": [
+        1
+      ],
+      "start_sec": 6.4,
+      "confidence": 0.9,
+      "grounded": true
+    },
+    {
+      "type": "product",
+      "value": "Modular workstations",
+      "segment_ids": [
+        1
+      ],
+      "start_sec": 6.4,
+      "confidence": 0.9,
+      "grounded": true
+    },
+    {
+      "type": "objection",
+      "value": "Pricing needs to be competitive",
+      "segment_ids": [
+        4
+      ],
+      "start_sec": 31.2,
+      "confidence": 0.8,
+      "grounded": true
+    },
+    {
+      "type": "competitor",
+      "value": "Contoso Office",
+      "segment_ids": [
+        4
+      ],
+      "start_sec": 31.2,
+      "confidence": 0.9,
+      "grounded": true
+    },
+    {
+      "type": "competitor",
+      "value": "Fabrikam Furniture",
+      "segment_ids": [
+        4
+      ],
+      "start_sec": 31.2,
+      "confidence": 0.35,
+      "grounded": false
+    },
+    {
+      "type": "buying_signal",
+      "value": "Asked for a demo",
+      "segment_ids": [
+        5
+      ],
+      "start_sec": 41.0,
+      "confidence": 0.85,
+      "grounded": true
+    },
+    {
+      "type": "budget",
+      "value": "₹5 lakh",
+      "segment_ids": [
+        2
+      ],
+      "start_sec": 16.0,
+      "confidence": 0.85,
+      "grounded": true
+    },
+    {
+      "type": "purchase_timeline",
+      "value": "Within two weeks",
+      "segment_ids": [
+        2
+      ],
+      "start_sec": 16.0,
+      "confidence": 0.85,
+      "grounded": true
+    }
+  ]
+}
