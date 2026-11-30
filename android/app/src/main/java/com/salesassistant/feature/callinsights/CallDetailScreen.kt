@@ -29,6 +29,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -207,15 +208,14 @@ private fun CustomerLink(s: CallDetailState, vm: CallDetailViewModel, onOpenCust
 private fun AnalyseBar(s: CallDetailState, vm: CallDetailViewModel) {
     val status = s.detail?.call?.processingStatus ?: return
     when {
-        status in setOf(ProcessingStatus.QUEUED, ProcessingStatus.UPLOADING, ProcessingStatus.PROCESSING) ->
-            Row(Modifier.padding(vertical = Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                ProcessingPill(status)
-                Text(when (status) {
-                    ProcessingStatus.QUEUED -> "  Waiting for an internet connection to upload…"
-                    ProcessingStatus.UPLOADING -> "  Uploading the recording…"
-                    else -> "  Transcribing and analysing — usually under a minute. You'll get a notification."
-                }, style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.muted)
+        status in setOf(ProcessingStatus.QUEUED, ProcessingStatus.UPLOADING, ProcessingStatus.PROCESSING) -> Column(Modifier.padding(vertical = Spacing.sm)) {
+            // Streaming: sections below appear as each step finishes; this line just says what's happening now.
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(currentStep(status, s), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.muted, modifier = Modifier.weight(1f))
+                TextButton(onClick = vm::restart) { Text("Restart") }
             }
+        }
         s.analysis == null || status == ProcessingStatus.FAILED -> Column(Modifier.padding(vertical = Spacing.sm)) {
             if (status == ProcessingStatus.FAILED) s.detail.recording?.errorMessage?.let { ErrorBanner(it); Spacer(Modifier.height(Spacing.sm)) }
             Button(onClick = { vm.analyse() }, enabled = s.blocker == null, modifier = Modifier.fillMaxWidth().testTag("analyse")) {
@@ -225,6 +225,16 @@ private fun AnalyseBar(s: CallDetailState, vm: CallDetailViewModel) {
         }
         else -> Unit
     }
+}
+
+private fun currentStep(status: ProcessingStatus, s: CallDetailState): String = when {
+    status == ProcessingStatus.QUEUED -> "Waiting for an internet connection…"
+    status == ProcessingStatus.UPLOADING -> "Uploading the recording…"
+    s.transcript == null -> "Transcribing the call…"
+    s.analysis == null -> "Writing the summary…"
+    s.actions.isEmpty() -> "Finding next steps…"
+    s.drafts.isEmpty() -> "Drafting a follow-up message…"
+    else -> "Finishing up…"
 }
 
 @Composable

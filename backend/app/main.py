@@ -39,6 +39,14 @@ def create_app() -> FastAPI:
     for r in (auth.router, customers.router, calls.router, recordings.router, actions.router, insights.router):
         app.include_router(r, prefix=settings.api_prefix)
 
+    @app.on_event("startup")
+    def _resume() -> None:
+        from app.services.processing import resume_interrupted
+        try:
+            resume_interrupted()
+        except Exception:  # never block startup (e.g. migrations not applied yet in a test)
+            log.exception("resume failed")
+
     @app.get("/health", tags=["ops"])
     def health():
         return {"status": "ok"}

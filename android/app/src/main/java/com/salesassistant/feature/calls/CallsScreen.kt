@@ -160,6 +160,6 @@ fun ProcessingPill(status: ProcessingStatus) {
         ProcessingStatus.COMPLETED -> Pill("Analysed", ext.success)
         ProcessingStatus.FAILED -> Pill("Failed", ext.critical)
         ProcessingStatus.NEEDS_INPUT -> Pill("Needs you", ext.warning)
-        else -> Pill("Analysing…", MaterialTheme.colorScheme.primary)
+        else -> Unit // in progress: results stream into the call screen; no status badge
     }
 }

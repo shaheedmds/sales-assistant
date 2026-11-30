@@ -73,9 +73,9 @@ class WorkScheduler @Inject constructor(
         fun enqueuePoll(context: Context, callId: String) {
             val req = OneTimeWorkRequestBuilder<AnalysisPollWorker>()
                 .setInputData(workDataOf(AnalysisWorker.KEY_CALL_ID to callId))
-                .setInitialDelay(20, TimeUnit.SECONDS)
+                .setInitialDelay(3, TimeUnit.SECONDS)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 20, TimeUnit.SECONDS)
+                .setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.SECONDS) // only between 9-minute polling runs
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork("poll-$callId", ExistingWorkPolicy.REPLACE, req)
         }

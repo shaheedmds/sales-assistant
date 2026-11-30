@@ -218,3 +218,34 @@ def test_audio_lost_mid_pipeline_fails_with_clear_message(client, auth, provider
     st = {s["stage"]: s for s in client.get(f"{API}/calls/{call['id']}/pipeline", headers=auth).json()["stages"]}
     assert st["transcribe"]["error_code"] == "audio_missing" and "upload it again" in st["transcribe"]["error_message"]
     assert client.get(f"{API}/recordings/{rec['id']}", headers=auth).json()["cloud_storage_key"] is None
+
+
+def test_job_killed_by_restart_does_not_block_retries(client, auth, providers):
+    """A redeploy kills an in-process analysis and leaves status=processing; retries must restart it."""
+    from datetime import timedelta
+
+    from app.core.database import utcnow
+    from app.models import Call
+    llm, stt = providers
+    _, call = _setup_call(client, auth)
+    rec = _upload(client, auth, call["id"], wav_bytes(3.0, freq=700)).json()
+    with session_factory()() as db:
+        c = db.get(Call, call["id"]); c.processing_status = "processing"
+        db.add(PipelineStageRun(call_id=call["id"], stage="validate_audio", status="running", attempts=1, started_at=utcnow() - timedelta(minutes=30)))
+        db.commit()
+    script_full_run(llm, stt)
+    r = client.post(f"{API}/recordings/{rec['id']}/process", headers=auth)
+    assert r.json()["status"] == "queued"
+    assert client.get(f"{API}/calls/{call['id']}", headers=auth).json()["processing_status"] == "completed"
+
+
+def test_recent_activity_is_not_restarted(client, auth):
+    from app.core.database import utcnow
+    from app.models import Call
+    _, call = _setup_call(client, auth)
+    rec = _upload(client, auth, call["id"], wav_bytes(3.0, freq=720)).json()
+    with session_factory()() as db:
+        c = db.get(Call, call["id"]); c.processing_status = "processing"
+        db.add(PipelineStageRun(call_id=call["id"], stage="transcribe", status="running", attempts=1, started_at=utcnow()))
+        db.commit()
+    assert client.post(f"{API}/recordings/{rec['id']}/process", headers=auth).json()["status"] == "processing"

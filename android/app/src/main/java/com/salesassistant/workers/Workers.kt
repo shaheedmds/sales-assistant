@@ -81,7 +81,11 @@ class AnalysisWorker @AssistedInject constructor(
     }
 }
 
-/** Polls the backend pipeline until it finishes, then pulls results into Room. */
+/**
+ * Streams results: checks the backend every few seconds and pulls each finished section (transcript,
+ * summary, next steps, message) into Room immediately, so the call screen fills in as it goes.
+ * One run lasts up to ~9 minutes (under WorkManager's 10-minute limit), then hands over to a new run.
+ */
 @HiltWorker
 class AnalysisPollWorker @AssistedInject constructor(
     @Assisted context: Context,
@@ -92,25 +96,37 @@ class AnalysisPollWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val callId = inputData.getString(AnalysisWorker.KEY_CALL_ID) ?: return Result.failure()
-        if (runAttemptCount > MAX_ATTEMPTS) {
-            db.callDao().setProcessingStatus(callId, ProcessingStatus.FAILED)
-            return Result.failure(workDataOf("error" to "Timed out waiting for analysis"))
-        }
-        return when (val r = sync.poll(callId)) {
-            is AppResult.Success -> when (val p = r.value) {
-                PollResult.InProgress -> Result.retry()
-                PollResult.Completed -> {
-                    val name = db.callDao().get(callId)?.customerId?.let { db.customerDao().get(it)?.name }
-                    notifications.showProcessing(callId, "Call analysed", listOfNotNull(name, "Summary and next actions are ready").joinToString(" · "))
-                    Result.success()
+        if (runAttemptCount >= MAX_RUNS) return timedOut(callId)
+        repeat(TICKS_PER_RUN) {
+            when (val r = sync.poll(callId)) {
+                is AppResult.Success -> when (val p = r.value) {
+                    PollResult.InProgress -> Unit
+                    PollResult.Completed -> {
+                        val name = db.callDao().get(callId)?.customerId?.let { db.customerDao().get(it)?.name }
+                        notifications.showProcessing(callId, "Call analysed", listOfNotNull(name, "Summary and next steps are ready").joinToString(" · "))
+                        return Result.success()
+                    }
+                    is PollResult.NeedsInput -> { notifications.showProcessing(callId, "Your input is needed", p.message); return Result.success() }
+                    is PollResult.Failed -> { notifications.showProcessing(callId, "Analysis failed", p.message); return Result.failure() }
                 }
-                is PollResult.NeedsInput -> { notifications.showProcessing(callId, "Your input is needed", p.message); Result.success() }
-                is PollResult.Failed -> { notifications.showProcessing(callId, "Analysis failed", p.message); Result.failure() }
+                is AppResult.Failure -> Unit // network blip (or the free server waking up): keep trying
             }
-            is AppResult.Failure -> Result.retry()
+            kotlinx.coroutines.delay(TICK_MS)
         }
+        return Result.retry()
     }
-    private companion object { const val MAX_ATTEMPTS = 12 }
+
+    private suspend fun timedOut(callId: String): Result {
+        db.callDao().setProcessingStatus(callId, ProcessingStatus.FAILED)
+        db.recordingDao().forCall(callId)?.let { db.recordingDao().setStatus(it.id, RecordingStatus.FAILED, "Analysis took too long. Tap Try again.") }
+        return Result.failure(workDataOf("error" to "Timed out waiting for analysis"))
+    }
+
+    private companion object {
+        const val TICK_MS = 5_000L
+        const val TICKS_PER_RUN = 108   // 9 minutes
+        const val MAX_RUNS = 3          // ≈27 minutes in total
+    }
 }
 
 /** Pushes local changes (customers, action decisions, feedback, transcript edits, deletions). */

@@ -126,6 +126,8 @@ class SyncRepository @Inject constructor(
         val api = apiProvider.api()
         val pipe = api.pipeline(callId)
         val failedStage = pipe.stages.firstOrNull { it.status == "failed" }
+        // Stream: pull whatever stages have finished so far, so results appear section by section.
+        val done = pipe.stages.filter { it.status == "succeeded" }.map { it.stage }.toSet()
         val result = when (pipe.processingStatus) {
             "completed" -> { pullResults(callId); PollResult.Completed }
             "needs_input" -> {
@@ -134,22 +136,31 @@ class SyncRepository @Inject constructor(
                 PollResult.NeedsInput(pipe.stages.firstOrNull { it.status == "needs_input" }?.errorMessage ?: "Link this call to a customer to continue")
             }
             "failed" -> {
+                pullResults(callId, done)
                 db.callDao().setProcessingStatus(callId, ProcessingStatus.FAILED)
                 db.recordingDao().forCall(callId)?.let { db.recordingDao().setStatus(it.id, RecordingStatus.FAILED, failedStage?.errorMessage) }
                 PollResult.Failed(failedStage?.let { "${it.stage}: ${it.errorMessage ?: it.errorCode}" } ?: "Processing failed")
             }
-            else -> PollResult.InProgress
+            else -> {
+                if (done.isNotEmpty()) pullResults(callId, done)
+                db.callDao().setProcessingStatus(callId, ProcessingStatus.PROCESSING)
+                PollResult.InProgress
+            }
         }
         AppResult.Success(result)
     }
 
-    /** Downloads transcript, analysis, actions, memory and drafts for a processed call into Room. */
-    suspend fun pullResults(callId: String) {
+    /**
+     * Downloads transcript, analysis, actions, memory and drafts into Room. With [done] (stages finished
+     * so far) it fetches only what's ready and leaves the call "in progress" — that's what streams results.
+     */
+    suspend fun pullResults(callId: String, done: Set<String>? = null) {
+        fun ready(stage: String) = done == null || stage in done
         val api = apiProvider.api()
         val call = db.callDao().get(callId) ?: return
         val now = time.nowMillis()
 
-        runCatching { api.transcript(callId) }.getOrNull()?.let { t ->
+        if (ready("transcribe")) runCatching { api.transcript(callId) }.getOrNull()?.let { t ->
             val existing = db.transcriptDao().forCall(callId)
             if (existing?.pendingUpload != true) {
                 db.transcriptDao().upsert(
@@ -160,7 +171,7 @@ class SyncRepository @Inject constructor(
             }
         }
 
-        val analysisJson = runCatching { api.analysis(callId) }.getOrNull()
+        val analysisJson = if (ready("summarize")) runCatching { api.analysis(callId) }.getOrNull() else null
         if (analysisJson != null) {
             val analysis = ApiJson.decodeFromJsonElement(CallAnalysis.serializer(), analysisJson)
             val existing = db.analysisDao().forCall(callId)
@@ -172,10 +183,10 @@ class SyncRepository @Inject constructor(
             }
         }
 
-        val actions = runCatching { api.actions(callId = callId) }.getOrDefault(emptyList())
+        val actions = if (ready("recommend")) runCatching { api.actions(callId = callId) }.getOrDefault(emptyList()) else emptyList()
         for (dto in actions) mergeAction(dto)
 
-        call.customerId?.let { cid ->
+        if (ready("memory_update")) call.customerId?.let { cid ->
             runCatching { api.memory(cid) }.getOrNull()?.let { items ->
                 db.memoryDao().deleteForCustomer(cid)
                 db.memoryDao().upsertAll(items.map {
@@ -185,11 +196,12 @@ class SyncRepository @Inject constructor(
             }
         }
 
-        runCatching { api.drafts(callId) }.getOrNull()?.let { drafts ->
+        if (ready("drafts")) runCatching { api.drafts(callId) }.getOrNull()?.let { drafts ->
             db.draftDao().deleteForCall(callId)
             db.draftDao().upsertAll(drafts.map { DraftEntity(it.id, callId, it.customerId, it.kind, it.subject, it.body, now) })
         }
 
+        if (done != null) return  // partial pull: the call is still being processed
         db.callDao().setProcessingStatus(callId, ProcessingStatus.COMPLETED)
         db.recordingDao().forCall(callId)?.let { db.recordingDao().setStatus(it.id, RecordingStatus.COMPLETED, null) }
     }

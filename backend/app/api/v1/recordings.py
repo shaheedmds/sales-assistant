@@ -117,7 +117,7 @@ def process(recording_id: str, background: BackgroundTasks, body: AnalyzeIn | No
     call = owned_call(db, user, rec.call_id)
     from_stage = body.from_stage if body else None
     from app.models.enums import ProcessingStatus
-    if call.processing_status in (ProcessingStatus.queued, ProcessingStatus.processing) and not from_stage:
+    if processing.is_running(db, call) and not from_stage:
         return ProcessOut(call_id=call.id, status=call.processing_status)
     processing.enqueue(db, call, from_stage, background)
     return ProcessOut(call_id=call.id, status=ProcessingStatus.queued)

@@ -144,7 +144,7 @@ def analyze(call_id: str, body: AnalyzeIn, background: BackgroundTasks, user: Us
         raise AppError(f"from_stage must be one of {STAGES}", code="invalid_stage", status_code=422)
     if db.scalar(select(Recording).where(Recording.call_id == call_id)) is None:
         raise AppError("Upload a recording for this call first", code="no_recording", status_code=409)
-    if call.processing_status in (ProcessingStatus.queued, ProcessingStatus.processing) and not body.from_stage:
+    if processing.is_running(db, call) and not body.from_stage:
         return ProcessOut(call_id=call_id, status=call.processing_status)  # already running: don't double-queue
     processing.enqueue(db, call, body.from_stage, background)
     return ProcessOut(call_id=call_id, status=ProcessingStatus.queued)

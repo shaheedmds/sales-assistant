@@ -83,6 +83,13 @@ class CallDetailViewModel @Inject constructor(
 
     val customerOptions: StateFlow<List<Customer>> = customers.search("", null).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Restart a stuck analysis: the server only restarts it if it has really stalled. */
+    fun restart() = viewModelScope.launch {
+        calls.markQueued(callId)
+        scheduler.enqueueAnalysis(callId, null)
+        _message.value = "Restarting analysis…"
+    }
+
     fun analyse(fromStage: String? = null) = viewModelScope.launch {
         val s = state.value
         if (s.blocker != null) { _message.value = s.blocker.message; return@launch }
