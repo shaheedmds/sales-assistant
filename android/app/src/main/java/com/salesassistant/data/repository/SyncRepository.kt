@@ -81,29 +81,42 @@ class SyncRepository @Inject constructor(
         call.customerId?.let { db.customerDao().get(it) }?.let { pushCustomer(it) }
         api.upsertCall(call.toDto())
 
-        var remoteRecordingId = rec.id
-        if (rec.cloudStorageKey == null) {
+        suspend fun upload(): String {
             db.callDao().setProcessingStatus(callId, ProcessingStatus.UPLOADING)
             db.recordingDao().setStatus(rec.id, RecordingStatus.UPLOADING, null)
             val uri = Uri.parse(rec.localUri)
             val part = MultipartBody.Part.createFormData("file", rec.fileName, StreamingUriBody(context, uri, rec.mimeType, rec.fileSize))
             val resp = api.uploadRecording(part, rec.id.toRequestBody(text), callId.toRequestBody(text), rec.checksum.toRequestBody(text), rec.durationMs?.toString()?.toRequestBody(text))
-            when {
-                resp.isSuccessful -> db.recordingDao().setCloudKey(rec.id, resp.body()?.cloudStorageKey ?: "uploaded")
+            val id = when {
+                resp.isSuccessful -> { db.recordingDao().setCloudKey(rec.id, resp.body()?.cloudStorageKey ?: "uploaded"); resp.body()?.id ?: rec.id }
                 resp.code() == 409 -> {
                     // Already on the server (same checksum) — reuse it instead of uploading twice.
                     val env = resp.errorBody()?.string()?.let { runCatching { ApiJson.decodeFromString(ErrorEnvelope.serializer(), it) }.getOrNull() }
-                    remoteRecordingId = env?.error?.details?.get("recording_id")?.jsonPrimitive?.content ?: rec.id
-                    db.recordingDao().setCloudKey(rec.id, "duplicate:$remoteRecordingId")
+                    val existing = env?.error?.details?.get("recording_id")?.jsonPrimitive?.content ?: rec.id
+                    db.recordingDao().setCloudKey(rec.id, "duplicate:$existing")
+                    existing
                 }
                 else -> throw HttpException(resp)
             }
             db.recordingDao().setStatus(rec.id, RecordingStatus.UPLOADED, null)
-        } else if (rec.cloudStorageKey.startsWith("duplicate:")) {
-            remoteRecordingId = rec.cloudStorageKey.removePrefix("duplicate:")
+            return id
         }
 
-        api.process(remoteRecordingId, ProcessRequest(fromStage))
+        var remoteRecordingId = when {
+            rec.cloudStorageKey == null -> upload()
+            rec.cloudStorageKey.startsWith("duplicate:") -> rec.cloudStorageKey.removePrefix("duplicate:")
+            else -> rec.id
+        }
+
+        try {
+            api.process(remoteRecordingId, ProcessRequest(fromStage))
+        } catch (e: HttpException) {
+            // 410: the server lost the audio (e.g. free hosting wiped its disk). Upload again and retry once.
+            if (e.code() != 410) throw e
+            db.recordingDao().setCloudKey(rec.id, null)
+            remoteRecordingId = upload()
+            api.process(remoteRecordingId, ProcessRequest(fromStage))
+        }
         db.callDao().setProcessingStatus(callId, ProcessingStatus.PROCESSING)
         db.recordingDao().setStatus(rec.id, RecordingStatus.PROCESSING, null)
         AppResult.Success(Unit)

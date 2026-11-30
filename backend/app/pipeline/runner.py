@@ -215,12 +215,7 @@ class PipelineRunner:
     # ------------------------------------------------------------------ stages
     def _validate_audio(self) -> None:
         rec = self._recording()
-        if not rec.cloud_storage_key:
-            raise StageFailed("audio_missing", "Uploaded audio is no longer stored (deleted or past retention)")
-        try:
-            data = get_storage().get(rec.cloud_storage_key)
-        except StorageError as e:
-            raise StageFailed("audio_missing", "Uploaded audio could not be read") from e
+        data = self._load_audio(rec)
         try:
             info = inspect_audio(data)
         except AudioValidationError as e:
@@ -231,12 +226,24 @@ class PipelineRunner:
             if info.duration_ms < 2000:
                 raise StageFailed("too_short", "The recording is shorter than 2 seconds")
 
+    def _load_audio(self, rec: Recording) -> bytes:
+        """Audio can vanish (temporary disk on free hosting, retention). Say so clearly and forget the
+        key, so the app re-uploads the file instead of failing the same way forever."""
+        try:
+            if not rec.cloud_storage_key:
+                raise StorageError("no key")
+            return get_storage().get(rec.cloud_storage_key)
+        except StorageError as e:
+            rec.cloud_storage_key = None
+            self.db.commit()
+            raise StageFailed("audio_missing", "The server no longer has this recording's audio. Tap Try again to upload it again.") from e
+
     def _transcribe(self) -> None:
         if self.db.scalar(select(Transcript).where(Transcript.call_id == self.call_id)) is not None:
             return  # idempotent: never transcribe twice (and never overwrite user corrections)
         rec = self._recording()
         from app.services.audio import CONTENT_TYPES
-        data = get_storage().get(rec.cloud_storage_key)
+        data = self._load_audio(rec)
         language = (self._user().preferences or {}).get("ai_language", "en-IN")
         stt = get_stt()
         if stt.name != "scripted":

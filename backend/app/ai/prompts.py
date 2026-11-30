@@ -72,7 +72,8 @@ Task: write short follow-up message drafts the salesperson can edit and send the
 - Always include one whatsapp_followup (<= 70 words, warm, specific). Include email_followup with a subject.
 - Add quotation_cover / demo_confirmation / meeting_confirmation / callback_script / objection_handling only when relevant to this call.
 - Mention only commitments and details from the call. No placeholders like [Name] unless the name is unknown — then use a neutral greeting.
-- Don't promise anything the salesperson didn't promise."""
+- Don't promise anything the salesperson didn't promise.
+- Never mention a day, date, time or place unless it appears in the summary or commitments above."""
     prompt = (f"Call details: {call_meta}\nCustomer name: {customer_name or 'unknown'}\nSalesperson name: {salesperson_name or 'unknown'}\n\n"
               f"Summary:\n{summary}\n\nCommitments:\n{commitments or 'none'}")
     return system, prompt

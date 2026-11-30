@@ -52,6 +52,15 @@ async def upload(
         raise AppError("Upload was corrupted in transit (checksum mismatch). Please retry.", code="checksum_mismatch", status_code=422)
 
     existing = db.scalar(select(Recording).where(Recording.user_id == user.id, Recording.checksum == digest))
+    if existing and (not existing.cloud_storage_key or not get_storage().exists(existing.cloud_storage_key)):
+        # Same file uploaded again because the server lost the audio: restore it into the existing record.
+        info = inspect_audio(data)
+        key = f"{user.id}/{existing.id}.{info.format}"
+        get_storage().put(key, data, info.content_type)
+        existing.cloud_storage_key = key
+        existing.processing_status = RecordingStatus.uploaded
+        db.commit()
+        return existing
     if existing:
         raise Conflict("This recording was already uploaded", code="duplicate_recording", details={"recording_id": existing.id, "call_id": existing.call_id})
     try:
@@ -101,8 +110,10 @@ def process(recording_id: str, background: BackgroundTasks, body: AnalyzeIn | No
         raise Forbidden("Cloud processing is turned off for this account", code="cloud_disabled")
     if rec.call_id is None:
         raise AppError("Recording is not linked to a call", code="no_call", status_code=409)
-    if rec.cloud_storage_key is None:
-        raise AppError("The audio for this recording is no longer stored", code="audio_expired", status_code=410)
+    if rec.cloud_storage_key is None or not get_storage().exists(rec.cloud_storage_key):
+        rec.cloud_storage_key = None
+        db.commit()
+        raise AppError("The audio for this recording is no longer stored — upload it again", code="audio_expired", status_code=410)
     call = owned_call(db, user, rec.call_id)
     from_stage = body.from_stage if body else None
     from app.models.enums import ProcessingStatus

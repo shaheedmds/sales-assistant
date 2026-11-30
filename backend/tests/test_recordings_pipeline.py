@@ -183,3 +183,38 @@ def test_transcript_correction_keeps_ids(client, auth, providers):
     t["segments"][0]["id"] = 999
     assert client.put(f"{API}/calls/{call['id']}/transcript", json={"segments": t["segments"]}, headers=auth).status_code == 422
     assert client.put(f"{API}/calls/{call['id']}/transcript", json={"segments": [], "speaker_labels": {"speaker_1": "boss"}}, headers=auth).status_code == 422
+
+
+def test_lost_audio_is_reported_and_reupload_restores_it(client, auth, providers, storage):
+    """Free hosting wipes the disk on redeploy: the pipeline must say so, and re-uploading the same file must work."""
+    llm, stt = providers
+    _, call = _setup_call(client, auth)
+    data = wav_bytes(3.0, freq=610)
+    rec = _upload(client, auth, call["id"], data).json()
+    storage.delete(rec["cloud_storage_key"])                       # simulate the wipe
+    assert client.post(f"{API}/recordings/{rec['id']}/process", headers=auth).json()["error"]["code"] == "audio_expired"
+    again = _upload(client, auth, call["id"], data)                  # same checksum → restored, not 409
+    assert again.status_code == 201 and again.json()["id"] == rec["id"] and storage.exists(again.json()["cloud_storage_key"])
+    script_full_run(llm, stt)
+    client.post(f"{API}/recordings/{rec['id']}/process", headers=auth)
+    assert client.get(f"{API}/calls/{call['id']}", headers=auth).json()["processing_status"] == "completed"
+
+
+def test_audio_lost_mid_pipeline_fails_with_clear_message(client, auth, providers, storage):
+    llm, stt = providers
+    _, call = _setup_call(client, auth)
+    rec = _upload(client, auth, call["id"], wav_bytes(3.0, freq=640)).json()
+    stt.results.append(sample_transcript())
+    real_get = storage.get
+    calls = {"n": 0}
+    def flaky_get(key):                                             # present for validation, gone for transcription
+        calls["n"] += 1
+        if calls["n"] > 1:
+            from app.integrations.storage import StorageError
+            raise StorageError("object not found")
+        return real_get(key)
+    storage.get = flaky_get
+    client.post(f"{API}/recordings/{rec['id']}/process", headers=auth)
+    st = {s["stage"]: s for s in client.get(f"{API}/calls/{call['id']}/pipeline", headers=auth).json()["stages"]}
+    assert st["transcribe"]["error_code"] == "audio_missing" and "upload it again" in st["transcribe"]["error_message"]
+    assert client.get(f"{API}/recordings/{rec['id']}", headers=auth).json()["cloud_storage_key"] is None
