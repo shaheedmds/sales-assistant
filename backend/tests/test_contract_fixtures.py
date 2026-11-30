@@ -23,7 +23,6 @@ def test_write_contract_fixtures(client, auth, providers):
         "customer": client.get(f"{API}/customers/{cust['id']}", headers=auth).json(),
         "call": client.get(f"{API}/calls/{call['id']}", headers=auth).json(),
         "recording": rec.json(),
-        "duplicate_error": dup.json(),
         "pipeline": client.get(f"{API}/calls/{call['id']}/pipeline", headers=auth).json(),
         "transcript": client.get(f"{API}/calls/{call['id']}/transcript", headers=auth).json(),
         "analysis": client.get(f"{API}/calls/{call['id']}/analysis", headers=auth).json(),
@@ -33,7 +32,7 @@ def test_write_contract_fixtures(client, auth, providers):
         "process": {"call_id": call["id"], "status": "queued"},
         "user": client.get(f"{API}/me", headers=auth).json(),
     }
-    assert dup.status_code == 409
+    assert dup.status_code == 201
     OUT.mkdir(parents=True, exist_ok=True)
     for name, body in responses.items():
         (OUT / f"{name}.json").write_text(json.dumps(body, indent=2, ensure_ascii=False))

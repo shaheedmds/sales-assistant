@@ -1,8 +1,8 @@
 [
   {
-    "id": "a8ce6d19-46d6-4e99-bf0a-768c63911c08",
-    "customer_id": "b5729433-0847-43f4-bb1a-d3bb6c259596",
-    "call_id": "065f1d25-377d-456e-9b52-338e84becfdc",
+    "id": "c873578d-7d00-40f5-80a5-3ae3b691df8f",
+    "customer_id": "9d617bbf-941a-43c9-8be8-bd7f9f0345fb",
+    "call_id": "e9f25bb6-541e-4766-bc6b-c9e33e1d6704",
     "title": "Check purchase decision",
     "description": null,
     "reason": "They decide within two weeks",
@@ -24,12 +24,12 @@
     ],
     "snoozed_until": null,
     "completed_at": null,
-    "created_at": "2026-11-30T10:23:36.180391Z"
+    "created_at": "2026-11-30T10:57:01.392730Z"
   },
   {
-    "id": "1bcb3566-1739-4c60-bc82-ef2b79f0034d",
-    "customer_id": "b5729433-0847-43f4-bb1a-d3bb6c259596",
-    "call_id": "065f1d25-377d-456e-9b52-338e84becfdc",
+    "id": "551b900b-e91f-4a8d-a85e-aa689fc2a42e",
+    "customer_id": "9d617bbf-941a-43c9-8be8-bd7f9f0345fb",
+    "call_id": "e9f25bb6-541e-4766-bc6b-c9e33e1d6704",
     "title": "Product demo at Northwind",
     "description": null,
     "reason": "Customer asked for a demo",
@@ -52,12 +52,12 @@
     ],
     "snoozed_until": null,
     "completed_at": null,
-    "created_at": "2026-11-30T10:23:36.180387Z"
+    "created_at": "2026-11-30T10:57:01.392724Z"
   },
   {
-    "id": "8a61f604-59cd-4e7e-af22-3caf87e95a08",
-    "customer_id": "b5729433-0847-43f4-bb1a-d3bb6c259596",
-    "call_id": "065f1d25-377d-456e-9b52-338e84becfdc",
+    "id": "04bab5b3-2141-4f37-a940-12ab25431936",
+    "customer_id": "9d617bbf-941a-43c9-8be8-bd7f9f0345fb",
+    "call_id": "e9f25bb6-541e-4766-bc6b-c9e33e1d6704",
     "title": "Send quotation for 40 workstations",
     "description": null,
     "reason": "Promised on the call",
@@ -79,6 +79,6 @@
     ],
     "snoozed_until": null,
     "completed_at": null,
-    "created_at": "2026-11-30T10:23:36.180380Z"
+    "created_at": "2026-11-30T10:57:01.392713Z"
   }
 ]

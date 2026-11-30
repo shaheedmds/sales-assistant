@@ -141,6 +141,8 @@ class SyncRepository @Inject constructor(
                 db.recordingDao().forCall(callId)?.let { db.recordingDao().setStatus(it.id, RecordingStatus.FAILED, failedStage?.errorMessage) }
                 PollResult.Failed(failedStage?.let { "${it.stage}: ${it.errorMessage ?: it.errorCode}" } ?: "Processing failed")
             }
+            // The server isn't working on this call at all (nothing was started for it).
+            "none" -> PollResult.Failed("The server didn't start analysing this call. Tap Try again.")
             else -> {
                 if (done.isNotEmpty()) pullResults(callId, done)
                 db.callDao().setProcessingStatus(callId, ProcessingStatus.PROCESSING)

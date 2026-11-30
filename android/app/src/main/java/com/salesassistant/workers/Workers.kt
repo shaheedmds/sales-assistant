@@ -96,9 +96,11 @@ class AnalysisPollWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val callId = inputData.getString(AnalysisWorker.KEY_CALL_ID) ?: return Result.failure()
-        if (runAttemptCount >= MAX_RUNS) return timedOut(callId)
+        if (runAttemptCount >= MAX_RUNS) return timedOut(callId, "Analysis took too long. Tap Try again.")
+        var failuresInARow = 0
         repeat(TICKS_PER_RUN) {
-            when (val r = sync.poll(callId)) {
+            val r = sync.poll(callId)
+            when (r) {
                 is AppResult.Success -> when (val p = r.value) {
                     PollResult.InProgress -> Unit
                     PollResult.Completed -> {
@@ -107,18 +109,26 @@ class AnalysisPollWorker @AssistedInject constructor(
                         return Result.success()
                     }
                     is PollResult.NeedsInput -> { notifications.showProcessing(callId, "Your input is needed", p.message); return Result.success() }
-                    is PollResult.Failed -> { notifications.showProcessing(callId, "Analysis failed", p.message); return Result.failure() }
+                    is PollResult.Failed -> {
+                    db.callDao().setProcessingStatus(callId, ProcessingStatus.FAILED)
+                    db.recordingDao().forCall(callId)?.let { db.recordingDao().setStatus(it.id, RecordingStatus.FAILED, p.message) }
+                    notifications.showProcessing(callId, "Analysis failed", p.message); return Result.failure()
                 }
-                is AppResult.Failure -> Unit // network blip (or the free server waking up): keep trying
+                }
+                is AppResult.Failure -> {
+                    // A blip or the free server waking up is fine; 3 minutes of errors is a real problem — say what it is.
+                    if (++failuresInARow >= MAX_FAILURES_IN_A_ROW) return timedOut(callId, "Couldn't check progress: ${r.error.message}. Tap Try again.")
+                }
             }
+            if (r is AppResult.Success) failuresInARow = 0
             kotlinx.coroutines.delay(TICK_MS)
         }
         return Result.retry()
     }
 
-    private suspend fun timedOut(callId: String): Result {
+    private suspend fun timedOut(callId: String, message: String): Result {
         db.callDao().setProcessingStatus(callId, ProcessingStatus.FAILED)
-        db.recordingDao().forCall(callId)?.let { db.recordingDao().setStatus(it.id, RecordingStatus.FAILED, "Analysis took too long. Tap Try again.") }
+        db.recordingDao().forCall(callId)?.let { db.recordingDao().setStatus(it.id, RecordingStatus.FAILED, message) }
         return Result.failure(workDataOf("error" to "Timed out waiting for analysis"))
     }
 
@@ -126,6 +136,7 @@ class AnalysisPollWorker @AssistedInject constructor(
         const val TICK_MS = 5_000L
         const val TICKS_PER_RUN = 108   // 9 minutes
         const val MAX_RUNS = 3          // ≈27 minutes in total
+        const val MAX_FAILURES_IN_A_ROW = 36 // 3 minutes of failed checks
     }
 }
 

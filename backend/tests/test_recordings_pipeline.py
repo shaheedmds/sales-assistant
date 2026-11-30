@@ -44,7 +44,7 @@ def test_upload_validation(client, auth, storage, monkeypatch):
     key = ok.json()["cloud_storage_key"]
     assert storage.exists(key) and data not in open(storage._path(key), "rb").read()  # encrypted at rest
     dup = _upload(client, auth, call["id"], data)
-    assert dup.status_code == 409 and dup.json()["error"]["details"]["recording_id"] == ok.json()["id"]
+    assert dup.status_code == 201 and dup.json()["id"] == ok.json()["id"]          # same file → same recording, no copy
     from app.core import config
     monkeypatch.setattr(config.get_settings(), "max_upload_mb", 0)
     assert _upload(client, auth, call["id"], wav_bytes(1.0, freq=300)).status_code == 413
@@ -249,3 +249,18 @@ def test_recent_activity_is_not_restarted(client, auth):
         db.add(PipelineStageRun(call_id=call["id"], stage="transcribe", status="running", attempts=1, started_at=utcnow()))
         db.commit()
     assert client.post(f"{API}/recordings/{rec['id']}/process", headers=auth).json()["status"] == "processing"
+
+
+def test_same_file_for_a_new_call_moves_the_recording_to_that_call(client, auth, providers):
+    """Regression: reinstall/re-created call → the 409 pointed at the OLD call and the new one was never analysed."""
+    llm, stt = providers
+    cust, old = _setup_call(client, auth)
+    data = wav_bytes(3.0, freq=760)
+    rec = _upload(client, auth, old["id"], data).json()
+    new = client.post(f"{API}/calls", json={"customer_id": cust["id"], "start_time": "2026-11-25T05:30:00Z"}, headers=auth).json()
+    again = _upload(client, auth, new["id"], data)
+    assert again.status_code == 201 and again.json()["id"] == rec["id"] and again.json()["call_id"] == new["id"]
+    assert client.get(f"{API}/calls/{old['id']}", headers=auth).json()["recording_id"] is None
+    script_full_run(llm, stt)
+    client.post(f"{API}/recordings/{rec['id']}/process", headers=auth)
+    assert client.get(f"{API}/calls/{new['id']}", headers=auth).json()["processing_status"] == "completed"

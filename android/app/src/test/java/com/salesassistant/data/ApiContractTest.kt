@@ -5,7 +5,6 @@ import com.salesassistant.data.remote.ApiJson
 import com.salesassistant.data.remote.CallDto
 import com.salesassistant.data.remote.CustomerDto
 import com.salesassistant.data.remote.DraftDto
-import com.salesassistant.data.remote.ErrorEnvelope
 import com.salesassistant.data.remote.MemoryDto
 import com.salesassistant.data.remote.PipelineDto
 import com.salesassistant.data.remote.ProcessResponse
@@ -19,7 +18,6 @@ import com.salesassistant.domain.model.ActionPriority
 import com.salesassistant.domain.model.ActionType
 import com.salesassistant.domain.model.CallAnalysis
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -40,12 +38,6 @@ class ApiContractTest {
         assertEquals("incoming", ApiJson.decodeFromString(CallDto.serializer(), fixture("call")).callType)
         assertNotNull(ApiJson.decodeFromString(RecordingDto.serializer(), fixture("recording")).cloudStorageKey)
         assertEquals("queued", ApiJson.decodeFromString(ProcessResponse.serializer(), fixture("process")).status)
-    }
-
-    @Test fun `duplicate upload error carries the existing recording id`() {
-        val env = ApiJson.decodeFromString(ErrorEnvelope.serializer(), fixture("duplicate_error"))
-        assertEquals("duplicate_recording", env.error.code)
-        assertEquals(ApiJson.decodeFromString(RecordingDto.serializer(), fixture("recording")).id, env.error.details!!["recording_id"]!!.jsonPrimitive.content)
     }
 
     @Test fun `pipeline, transcript, memory, drafts`() {

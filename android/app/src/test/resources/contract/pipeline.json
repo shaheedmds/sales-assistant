@@ -1,13 +1,13 @@
 {
-  "call_id": "065f1d25-377d-456e-9b52-338e84becfdc",
+  "call_id": "e9f25bb6-541e-4766-bc6b-c9e33e1d6704",
   "processing_status": "completed",
   "stages": [
     {
       "stage": "validate_audio",
       "status": "succeeded",
       "attempts": 1,
-      "started_at": "2026-11-30T10:23:36.131349Z",
-      "finished_at": "2026-11-30T10:23:36.134731Z",
+      "started_at": "2026-11-30T10:57:01.333619Z",
+      "finished_at": "2026-11-30T10:57:01.337180Z",
       "error_code": null,
       "error_message": null
     },
@@ -15,8 +15,8 @@
       "stage": "transcribe",
       "status": "succeeded",
       "attempts": 1,
-      "started_at": "2026-11-30T10:23:36.137439Z",
-      "finished_at": "2026-11-30T10:23:36.141547Z",
+      "started_at": "2026-11-30T10:57:01.339882Z",
+      "finished_at": "2026-11-30T10:57:01.344893Z",
       "error_code": null,
       "error_message": null
     },
@@ -24,8 +24,8 @@
       "stage": "summarize",
       "status": "succeeded",
       "attempts": 1,
-      "started_at": "2026-11-30T10:23:36.144088Z",
-      "finished_at": "2026-11-30T10:23:36.151218Z",
+      "started_at": "2026-11-30T10:57:01.348257Z",
+      "finished_at": "2026-11-30T10:57:01.354249Z",
       "error_code": null,
       "error_message": null
     },
@@ -33,8 +33,8 @@
       "stage": "extract",
       "status": "succeeded",
       "attempts": 1,
-      "started_at": "2026-11-30T10:23:36.153670Z",
-      "finished_at": "2026-11-30T10:23:36.160246Z",
+      "started_at": "2026-11-30T10:57:01.357362Z",
+      "finished_at": "2026-11-30T10:57:01.365224Z",
       "error_code": null,
       "error_message": null
     },
@@ -42,8 +42,8 @@
       "stage": "identify_customer",
       "status": "succeeded",
       "attempts": 1,
-      "started_at": "2026-11-30T10:23:36.162699Z",
-      "finished_at": "2026-11-30T10:23:36.164269Z",
+      "started_at": "2026-11-30T10:57:01.368833Z",
+      "finished_at": "2026-11-30T10:57:01.371112Z",
       "error_code": null,
       "error_message": null
     },
@@ -51,8 +51,8 @@
       "stage": "memory_update",
       "status": "succeeded",
       "attempts": 1,
-      "started_at": "2026-11-30T10:23:36.166273Z",
-      "finished_at": "2026-11-30T10:23:36.170858Z",
+      "started_at": "2026-11-30T10:57:01.373790Z",
+      "finished_at": "2026-11-30T10:57:01.380603Z",
       "error_code": null,
       "error_message": null
     },
@@ -60,8 +60,8 @@
       "stage": "recommend",
       "status": "succeeded",
       "attempts": 1,
-      "started_at": "2026-11-30T10:23:36.173189Z",
-      "finished_at": "2026-11-30T10:23:36.181057Z",
+      "started_at": "2026-11-30T10:57:01.383518Z",
+      "finished_at": "2026-11-30T10:57:01.393598Z",
       "error_code": null,
       "error_message": null
     },
@@ -69,8 +69,8 @@
       "stage": "drafts",
       "status": "succeeded",
       "attempts": 1,
-      "started_at": "2026-11-30T10:23:36.183871Z",
-      "finished_at": "2026-11-30T10:23:36.189269Z",
+      "started_at": "2026-11-30T10:57:01.396744Z",
+      "finished_at": "2026-11-30T10:57:01.402489Z",
       "error_code": null,
       "error_message": null
     },
@@ -78,8 +78,8 @@
       "stage": "timeline",
       "status": "succeeded",
       "attempts": 1,
-      "started_at": "2026-11-30T10:23:36.191467Z",
-      "finished_at": "2026-11-30T10:23:36.195299Z",
+      "started_at": "2026-11-30T10:57:01.404729Z",
+      "finished_at": "2026-11-30T10:57:01.409035Z",
       "error_code": null,
       "error_message": null
     }

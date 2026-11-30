@@ -10,7 +10,7 @@ from app.core.database import get_db
 from app.core.errors import AppError, Conflict, Forbidden
 from app.core.ratelimit import limit_upload
 from app.integrations.storage import get_storage
-from app.models import Recording, User
+from app.models import Call, Recording, User
 from app.models.enums import InteractionType, RecordingStatus
 from app.repositories.scoped import owned_call, owned_recording
 from app.schemas.api import AnalyzeIn, ProcessOut, RecordingOut
@@ -52,17 +52,24 @@ async def upload(
         raise AppError("Upload was corrupted in transit (checksum mismatch). Please retry.", code="checksum_mismatch", status_code=422)
 
     existing = db.scalar(select(Recording).where(Recording.user_id == user.id, Recording.checksum == digest))
-    if existing and (not existing.cloud_storage_key or not get_storage().exists(existing.cloud_storage_key)):
-        # Same file uploaded again because the server lost the audio: restore it into the existing record.
-        info = inspect_audio(data)
-        key = f"{user.id}/{existing.id}.{info.format}"
-        get_storage().put(key, data, info.content_type)
-        existing.cloud_storage_key = key
+    if existing:
+        # Same file again (app reinstalled, call re-created, or the server lost the audio). Attach the
+        # existing recording to THIS call — the one the app is going to watch — and restore missing audio.
+        # (Previously a 409 pointed the app at the old call, so the new call was never analysed.)
+        if not existing.cloud_storage_key or not get_storage().exists(existing.cloud_storage_key):
+            info = inspect_audio(data)
+            key = f"{user.id}/{existing.id}.{info.format}"
+            get_storage().put(key, data, info.content_type)
+            existing.cloud_storage_key = key
+        if existing.call_id != call.id:
+            old = db.get(Call, existing.call_id) if existing.call_id else None
+            if old is not None and old.recording_id == existing.id:
+                old.recording_id = None
+            existing.call_id = call.id
+            call.recording_id = existing.id
         existing.processing_status = RecordingStatus.uploaded
         db.commit()
         return existing
-    if existing:
-        raise Conflict("This recording was already uploaded", code="duplicate_recording", details={"recording_id": existing.id, "call_id": existing.call_id})
     try:
         info = inspect_audio(data)
     except AudioValidationError as e:
